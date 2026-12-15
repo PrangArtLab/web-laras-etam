@@ -28,8 +28,13 @@ export function KridhamardawaSvgGlyph({ glyph, size = 16, className = '' }: Glyp
     case 'gong':
       return (
         <svg viewBox="0 0 28 28" width={size} height={size} className={cls} aria-hidden="true">
-          <circle cx="14" cy="14" r="11.5" strokeWidth="1.8" />
-          <circle cx="14" cy="14" r="4.2" strokeWidth="1.4" />
+          <path
+            d="M11 2 C5 6 4 10 4 14 C4 18 5 22 11 26 M17 2 C23 6 24 10 24 14 C24 18 23 22 17 26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
         </svg>
       );
     case 'kenong':
