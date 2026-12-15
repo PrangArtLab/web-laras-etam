@@ -285,6 +285,39 @@ function pushHistory(state: EditorState, label: string, nextScore: Score): Edito
   };
 }
 
+function remapAddressInstrument(
+  address: CellAddress,
+  fromScore: Score,
+  toScore: Score
+): CellAddress {
+  const trackId =
+    fromScore.bagian[address.bagianIdx]?.instrumen[address.instrumenIdx]?.id;
+  if (!trackId) return address;
+
+  const nextIndex = toScore.bagian[address.bagianIdx]?.instrumen.findIndex(
+    (track) => track.id === trackId
+  );
+  return nextIndex !== undefined && nextIndex >= 0
+    ? { ...address, instrumenIdx: nextIndex }
+    : address;
+}
+
+function remapSelectionInstruments(
+  state: EditorState,
+  fromScore: Score,
+  toScore: Score
+): Pick<EditorState, 'activeCell' | 'selectionAnchor' | 'explicitSelection'> {
+  return {
+    activeCell: remapAddressInstrument(state.activeCell, fromScore, toScore),
+    selectionAnchor: state.selectionAnchor
+      ? remapAddressInstrument(state.selectionAnchor, fromScore, toScore)
+      : null,
+    explicitSelection: state.explicitSelection.map((address) =>
+      remapAddressInstrument(address, fromScore, toScore)
+    ),
+  };
+}
+
 function renumberGatras(score: Score): void {
   score.bagian.forEach((bag) => {
     bag.instrumen.forEach((ins) => {
@@ -1251,7 +1284,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (!bag || to < 0 || to >= bag.instrumen.length) return state;
       const [moved] = bag.instrumen.splice(action.instrumenIdx, 1);
       bag.instrumen.splice(to, 0, moved);
-      return pushHistory(state, 'Ubah urutan instrumen', nextScore);
+      return {
+        ...pushHistory(state, 'Ubah urutan instrumen', nextScore),
+        ...remapSelectionInstruments(state, state.score, nextScore),
+      };
     }
 
     case 'CHANGE_INSTRUMENT_TYPE': {
@@ -1373,6 +1409,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...state,
         score: previous.score,
+        ...remapSelectionInstruments(state, state.score, previous.score),
         past: state.past.slice(0, -1),
         future: [{ label: previous.label, score: state.score }, ...state.future].slice(0, MAX_UNDO),
       };
@@ -1384,6 +1421,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...state,
         score: next.score,
+        ...remapSelectionInstruments(state, state.score, next.score),
         past: [...state.past, { label: next.label, score: state.score }].slice(-MAX_UNDO),
         future: state.future.slice(1),
       };
@@ -1401,6 +1439,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...state,
         score: target.score,
+        ...remapSelectionInstruments(state, state.score, target.score),
         past: state.past.slice(0, action.historyIndex),
         future: nextFuture,
       };

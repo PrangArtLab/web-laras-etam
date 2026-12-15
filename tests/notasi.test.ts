@@ -297,6 +297,12 @@ test('section names can be customized and instrument order changes preserve trac
     jenis: 'saron_demung',
   });
   const secondTrack = state.score.bagian[0].instrumen[1];
+  const activeAddress = { ...state.activeCell };
+  state = {
+    ...state,
+    selectionAnchor: activeAddress,
+    explicitSelection: [activeAddress],
+  };
 
   state = editorReducer(state, {
     type: 'REORDER_INSTRUMENT',
@@ -308,12 +314,42 @@ test('section names can be customized and instrument order changes preserve trac
   assert.equal(state.score.bagian[0].label, 'Intro Bebas');
   assert.equal(state.score.bagian[0].instrumen[0].id, secondTrack.id);
   assert.equal(state.score.bagian[0].instrumen[1].id, firstTrack.id);
+  assert.equal(state.activeCell.instrumenIdx, 1);
+  assert.equal(state.selectionAnchor?.instrumenIdx, 1);
+  assert.equal(state.explicitSelection[0].instrumenIdx, 1);
   assert.equal(
     state.score.bagian[0].instrumen[1].gatra[0].sel[0].lapisan[1]?.derajat,
     5
   );
   state = editorReducer(state, { type: 'UNDO' });
   assert.equal(state.score.bagian[0].instrumen[0].id, firstTrack.id);
+  assert.equal(state.activeCell.instrumenIdx, 0);
+  assert.equal(state.selectionAnchor?.instrumenIdx, 0);
+  assert.equal(state.explicitSelection[0].instrumenIdx, 0);
+  state = editorReducer(state, { type: 'REDO' });
+  assert.equal(state.activeCell.instrumenIdx, 1);
+  state = editorReducer(state, { type: 'UNDO' });
+
+  state = editorReducer(state, {
+    type: 'UPDATE_SCORE_DIRECT',
+    label: 'Ubah nama instrumen',
+    updater: (score) => ({
+      ...score,
+      bagian: score.bagian.map((section, index) =>
+        index === 0
+          ? {
+              ...section,
+              instrumen: section.instrumen.map((track) =>
+                track.id === firstTrack.id ? { ...track, label: 'Saron Utama' } : track
+              ),
+            }
+          : section
+      ),
+    }),
+  });
+  assert.equal(state.score.bagian[0].instrumen[0].label, 'Saron Utama');
+  state = editorReducer(state, { type: 'UNDO' });
+  assert.equal(state.score.bagian[0].instrumen[0].label, firstTrack.label);
 });
 
 test('Tuning frequencies, playback plan, and WAV PCM16 peak <= -1 dBFS', () => {
