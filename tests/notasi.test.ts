@@ -350,6 +350,19 @@ test('section names can be customized and instrument order changes preserve trac
   assert.equal(state.score.bagian[0].instrumen[0].label, 'Saron Utama');
   state = editorReducer(state, { type: 'UNDO' });
   assert.equal(state.score.bagian[0].instrumen[0].label, firstTrack.label);
+
+  state = editorReducer(state, {
+    type: 'ADD_INSTRUMENT',
+    bagianIdx: 0,
+    jenis: 'kenong',
+  });
+  const addedTrackCount = state.score.bagian[0].instrumen.length;
+  state = editorReducer(state, {
+    type: 'REMOVE_INSTRUMENT',
+    bagianIdx: 0,
+    instrumenIdx: addedTrackCount - 1,
+  });
+  assert.equal(state.score.bagian[0].instrumen.length, addedTrackCount - 1);
 });
 
 test('Tuning frequencies, playback plan, and WAV PCM16 peak <= -1 dBFS', () => {

@@ -1266,11 +1266,16 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const bag = nextScore.bagian[action.bagianIdx];
       if (!bag || bag.instrumen.length <= 1) return state;
       bag.instrumen.splice(action.instrumenIdx, 1);
+      const remappedSelection = remapSelectionInstruments(state, state.score, nextScore);
       return {
         ...pushHistory(state, 'Hapus instrumen', nextScore),
+        ...remappedSelection,
         activeCell: {
-          ...state.activeCell,
-          instrumenIdx: Math.min(state.activeCell.instrumenIdx, bag.instrumen.length - 1),
+          ...remappedSelection.activeCell,
+          instrumenIdx:
+            remappedSelection.activeCell.instrumenIdx < bag.instrumen.length
+              ? remappedSelection.activeCell.instrumenIdx
+              : bag.instrumen.length - 1,
           gatraIdx: 0,
           selIdx: 0,
         },

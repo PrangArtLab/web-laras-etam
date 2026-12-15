@@ -3615,6 +3615,14 @@ export default function App() {
                 onRemoveInstrument={(bagianIdx, instrumenIdx) =>
                   dispatch({ type: 'REMOVE_INSTRUMENT', bagianIdx, instrumenIdx })
                 }
+                onReorderInstrument={(bagianIdx, instrumenIdx, delta) =>
+                  dispatch({
+                    type: 'REORDER_INSTRUMENT',
+                    bagianIdx,
+                    instrumenIdx,
+                    delta,
+                  })
+                }
                 onRemoveSection={(bagianIdx) =>
                   dispatch({ type: 'REMOVE_SECTION', bagianIdx })
                 }

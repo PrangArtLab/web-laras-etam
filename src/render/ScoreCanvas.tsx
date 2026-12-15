@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeftRight,
+  ArrowUp,
   Copy,
   CornerDownLeft,
   FilePlus2,
@@ -112,6 +114,7 @@ interface ScoreCanvasProps {
   onAddCellInGatra?: (bagianIdx: number, instrumenIdx: number, gatraIdx: number) => void;
   onRemoveCellInGatra?: (bagianIdx: number, instrumenIdx: number, gatraIdx: number) => void;
   onRemoveInstrument: (bagianIdx: number, instrumenIdx: number) => void;
+  onReorderInstrument?: (bagianIdx: number, instrumenIdx: number, delta: -1 | 1) => void;
   onOpenInstrumentPickerForTrack?: (bagianIdx: number, instrumenIdx: number) => void;
   onRemoveSection: (bagianIdx: number) => void;
   onAddSection: (notasi?: 'kepatihan' | 'angka' | 'ganda', label?: string) => void;
@@ -889,6 +892,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
   onAddCellInGatra,
   onRemoveCellInGatra,
   onRemoveInstrument,
+  onReorderInstrument,
   onOpenInstrumentPickerForTrack,
   onRemoveSection,
   onAddSection,
@@ -1524,11 +1528,16 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                               <input
                                 type="text"
                                 value={ins.label}
+                                onFocus={(e) => e.currentTarget.select()}
+                                onPointerDown={(e) => e.stopPropagation()}
                                 onChange={(e) =>
                                   onUpdateInstrumentLabel(bi, ii, e.target.value)
                                 }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') e.currentTarget.blur();
+                                }}
                                 aria-label={`Label instrumen ${ins.label}`}
-                                className="text-xs font-semibold text-[#526075] dark:text-[#9eb0ce] bg-transparent border-b border-transparent focus:border-[#18181B] focus:outline-none w-44"
+                                className="text-xs font-semibold text-[#526075] dark:text-[#9eb0ce] bg-white/80 dark:bg-[#091224] border border-transparent hover:border-[#C5CCD8] focus:border-[#18181B] focus:outline-none w-44 px-1 py-0.5 rounded"
                               />
                             )}
                             {pengingatLarasBaris && (bagShowPathet || bagNotasi === 'angka') && (
@@ -1543,6 +1552,30 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                           </div>
                           {!readOnly && (
                             <div className="no-print flex items-center gap-1">
+                              {onReorderInstrument && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={ii === 0}
+                                    onClick={() => onReorderInstrument(bi, ii, -1)}
+                                    aria-label={`Naikkan instrumen ${ins.label}`}
+                                    title="Naikkan posisi instrumen"
+                                    className="p-1 rounded border border-[#E2E6EE] dark:border-[#1f355e] disabled:opacity-30"
+                                  >
+                                    <ArrowUp className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={ii === bag.instrumen.length - 1}
+                                    onClick={() => onReorderInstrument(bi, ii, 1)}
+                                    aria-label={`Turunkan instrumen ${ins.label}`}
+                                    title="Turunkan posisi instrumen"
+                                    className="p-1 rounded border border-[#E2E6EE] dark:border-[#1f355e] disabled:opacity-30"
+                                  >
+                                    <ArrowDown className="w-3 h-3" />
+                                  </button>
+                                </>
+                              )}
                               {onOpenInstrumentPickerForTrack && (
                                 <button
                                   type="button"
