@@ -167,7 +167,6 @@ export function TopBar({
           <nav aria-label="Navigasi Utama" className="hidden md:flex items-center gap-1.5">
             {navLink('home', 'Beranda', Home)}
             {navLink('editor', 'Editor', Music2)}
-            {navLink('rundown', 'Acara', Calendar)}
             {navLink('settings', 'Pengaturan', Settings)}
           </nav>
         </div>
