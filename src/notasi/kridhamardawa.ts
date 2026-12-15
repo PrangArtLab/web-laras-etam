@@ -414,8 +414,8 @@ export const KRIDHAMARDAWA_SYMBOLS: readonly KridhamardawaSymbol[] = [
   {
     id: 'gong_hageng',
     category: 'kolotomik',
-    char: 'g',
-    codepoints: ['U+0067'],
+    char: '0',
+    codepoints: ['U+0030'],
     label: 'Gòng Hagĕng',
     icons: {
       regular: 'gong_hageng_regular.ico',
@@ -1046,7 +1046,7 @@ export const KOLOTOMIK_SYMBOLS: SymbolDescriptor[] = [
   { kode: 'P', karakterFont: 'p', label: 'Kĕmpùl', tombol: 'P', posisi: 'atas nada' },
   { kode: '=', karakterFont: '=', label: 'Kĕthùk', tombol: '=', posisi: 'atas nada' },
   { kode: '-', karakterFont: '-', label: 'Kĕmpyang', tombol: '-', posisi: 'atas nada' },
-  { kode: 'G', karakterFont: 'g', label: 'Gòng Hagĕng', tombol: 'G', posisi: 'mengitari nada' },
+  { kode: 'G', karakterFont: '0', label: 'Gòng Hagĕng', tombol: 'G', posisi: 'mengitari nada' },
   { kode: 'S0', karakterFont: ')', label: 'Gòng Suwukan (1)', tombol: 'Shift+0', posisi: 'sisi kanan nada' },
   { kode: 'S9', karakterFont: '(', label: 'Gòng Suwukan (2)', tombol: 'Shift+9', posisi: 'mengitari nada' },
   { kode: 'SG', karakterFont: 'G', label: 'Gòng Suwukan (3)', tombol: 'Shift+G', posisi: 'dua lengkung' },
@@ -1132,7 +1132,7 @@ export const ALL_SYMBOLS_LOOKUP: SymbolDescriptor[] = [
 const MOD_TO_FONT_CHAR: Record<string, string> = {
   N: 'n',
   P: 'p',
-  G: 'g',
+  G: '0',
   '=': '=',
   '-': '-',
   S0: ')',

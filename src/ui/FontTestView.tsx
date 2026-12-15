@@ -34,7 +34,7 @@ export function FontTestView({
   onToggleSs01,
   onBack,
 }: FontTestViewProps) {
-  const [customText, setCustomText] = useState('=2 n6 p5 g3 )6 j35 k.12 l3561');
+  const [customText, setCustomText] = useState('=2 n6 p5 03 )6 j35 k.12 l3561');
   const [copied, setCopied] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'semua' | KridhamardawaCategory>('semua');
 
@@ -47,7 +47,7 @@ export function FontTestView({
     { judul: 'Oktaf Sedheng', raw: '1 2 3 4 5 6 7' },
     { judul: 'Oktaf Alit (q w e r t y u · 87)', raw: 'q w e r t y u 87' },
     { judul: 'Oktaf Ageng (! @ # $ % ^ & · 97)', raw: '! @ # $ % ^ & 97' },
-    { judul: 'Kolotomik Kethuk / Kenong / Kempul / Gong', raw: '=2 n6 p5 g3 np )6' },
+    { judul: 'Kolotomik Kethuk / Kenong / Kempul / Gong', raw: '=2 n6 p5 03 np )6' },
     { judul: 'Tanda Harga (J ½, K ¼, L ⅛)', raw: 'j35 k.12 l3561' },
     { judul: 'Plèsèdan Kěnòng & Kěmpùl (Q..U)', raw: 'nY5 pY3 gnW5' },
     { judul: 'Kempyung & Gembyung (ss02)', raw: '2/5 3/6 1/5' },

@@ -482,7 +482,7 @@ export function parseClipboardNotasi(
       }
     }
 
-    // Prefix modifier opsional (mis. n6, g3, j5, p2) + nada
+    // Prefix modifier opsional (mis. n6, 03, j5, p2) + nada
     const prefixMatch = part.match(/^([npgjkl=\-]*)([1-7qwertuy!@#$%^&.])('*|,*)$/);
     if (prefixMatch) {
       const rawPrefix = prefixMatch[1];
