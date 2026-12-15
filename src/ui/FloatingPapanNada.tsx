@@ -525,7 +525,7 @@ export function FloatingPapanNada({
                       ) : svgKey ? (
                         <KridhamardawaSvgGlyph glyph={svgKey} size={15} />
                       ) : (
-                        r.karakterFont
+                        <span className="font-mono-tabular opacity-75">{r.karakterFont}</span>
                       )}
                     </span>
                   </button>

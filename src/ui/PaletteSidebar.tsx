@@ -87,6 +87,21 @@ interface PaletteSidebarProps {
 
 const PITCH_DEGREES: Array<1 | 2 | 3 | 4 | 5 | 6 | 7> = [1, 2, 3, 4, 5, 6, 7];
 
+/** Ikon garis sambung (tie/legato) — SVG agar tidak bergantung pada dukungan font. */
+const TieIcon = () => (
+  <svg viewBox="0 0 16 10" width="14" height="9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M2 8 Q8 0 14 8" />
+  </svg>
+);
+
+/** Ikon fermata — busur dengan titik, SVG agar tidak bergantung pada font musik. */
+const FermataIcon = () => (
+  <svg viewBox="0 0 16 12" width="14" height="11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+    <path d="M2 5 Q8 -2 14 5" />
+    <circle cx="8" cy="9" r="1.4" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 export function PaletteSidebar({
   collapsed,
   isDrawer = false,
@@ -401,7 +416,7 @@ export function PaletteSidebar({
                         [4, '1×', '4: 1 ketuk normal'],
                         [5, '·', '5: 1 titik pemanjang'],
                         [6, '··', '6: 2 titik pemanjang'],
-                        [7, '⌒', '7: Tie / sambung'],
+                        [7, 'tie', '7: Tie / sambung'],
                       ] as const
                     ).map(([digit, sym, tip]) => (
                       <button
@@ -411,7 +426,7 @@ export function PaletteSidebar({
                         title={tip}
                         className="h-7 rounded border border-[#E2E6EE] dark:border-[#1f355e] bg-white dark:bg-[#091224] hover:border-[#18181B] dark:hover:border-[#d4af37] text-[10px] font-semibold flex flex-col items-center justify-center leading-none"
                       >
-                        <span>{sym}</span>
+                        <span>{sym === 'tie' ? <TieIcon /> : sym}</span>
                       </button>
                     ))}
                   </div>
@@ -678,10 +693,10 @@ export function PaletteSidebar({
                       {(
                         [
                           ['staccato', '• Stac'],
-                          ['legato', '⌒ Leg'],
+                          ['legato', 'Leg'],
                           ['tenuto', '— Ten'],
                           ['accent', '> Aks'],
-                          ['fermata', '𝄐 Ferm'],
+                          ['fermata', 'Ferm'],
                           ['muted_pitet', '+ Pitet'],
                         ] as const
                       ).map(([expr, lbl]) => (
@@ -691,7 +706,10 @@ export function PaletteSidebar({
                           onClick={() => onApplyNoteExpression(expr)}
                           className="h-7 rounded border border-[#E2E6EE] dark:border-[#1f355e] hover:border-[#18181B] dark:hover:border-[#d4af37] text-[10px] font-medium"
                         >
-                          {lbl}
+                          <span className="inline-flex items-center gap-1">
+                            {expr === 'legato' ? <TieIcon /> : expr === 'fermata' ? <FermataIcon /> : null}
+                            {lbl}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -758,7 +776,9 @@ export function PaletteSidebar({
                             </span>
                           ) : svgKey ? (
                             <KridhamardawaSvgGlyph glyph={svgKey} size={14} />
-                          ) : null}
+                          ) : (
+                            <span className="font-mono-tabular text-[11px]">{sym.karakterFont}</span>
+                          )}
                           <span className="font-mono-tabular text-[11px] text-[#475569] dark:text-[#9eb0ce]">
                             {sym.tombol}
                           </span>

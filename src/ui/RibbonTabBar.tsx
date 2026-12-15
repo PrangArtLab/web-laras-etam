@@ -507,36 +507,36 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
             {props.onToggleModifier && (
               <>
                 <button type="button" onClick={() => props.onToggleModifier?.('J')} className="tool-btn">
-                  <span className="font-mono-tabular font-bold text-xs text-[#d4af37] underline">1/2</span>
+                  <span className="font-mono-tabular font-bold text-xs text-[#8f6505] dark:text-[#f3d06b] underline">1/2</span>
                   <span>1 Balok (J)</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('K')} className="tool-btn">
-                  <span className="font-mono-tabular font-bold text-xs text-[#d4af37] underline decoration-double">1/4</span>
+                  <span className="font-mono-tabular font-bold text-xs text-[#8f6505] dark:text-[#f3d06b] underline decoration-double">1/4</span>
                   <span>2 Balok (K)</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('L')} className="tool-btn">
-                  <span className="font-mono-tabular font-bold text-xs text-[#d4af37]">1/8</span>
+                  <span className="font-mono-tabular font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">1/8</span>
                   <span>3 Balok (L)</span>
                 </button>
               </>
             )}
             {sep}
             <button type="button" onClick={() => props.onShiftOctave(1)} className="tool-btn">
-              <span className="font-bold text-xs text-[#d4af37]">Ȧ +1</span>
+              <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">Ȧ +1</span>
               <span>Oktaf Atas</span>
             </button>
             <button type="button" onClick={() => props.onShiftOctave(-1)} className="tool-btn">
-              <span className="font-bold text-xs text-[#d4af37]">Ạ -1</span>
+              <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">Ạ -1</span>
               <span>Oktaf Bawah</span>
             </button>
             {props.onToggleKromatik && (
               <>
                 <button type="button" onClick={() => props.onToggleKromatik?.('naik')} className="tool-btn">
-                  <span className="font-bold text-xs text-[#d4af37]">1/</span>
+                  <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">1/</span>
                   <span>Naik ½</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleKromatik?.('turun')} className="tool-btn">
-                  <span className="font-bold text-xs text-[#d4af37]">1\</span>
+                  <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">1\</span>
                   <span>Turun ½</span>
                 </button>
               </>
@@ -570,40 +570,40 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
             {!isAngkaOnly && props.onToggleModifier && (
               <>
                 <button type="button" onClick={() => props.onToggleModifier?.('g')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="gong" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="gong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Gong</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('n')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kenong" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kenong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kenong</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('p')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kempul" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kempul" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kempul</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('np')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kempul_kenong" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kempul_kenong" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Pul-Nong</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('=')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kethuk" size={16} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kethuk" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kethuk</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('-')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kempyang" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kempyang" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kempyang</span>
                 </button>
                 {sep}
                 <button type="button" onClick={() => props.onToggleModifier?.('c')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="caping" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="caping" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Caping</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('?')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kosok_kiri" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kosok_kiri" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kosok Kiri</span>
                 </button>
                 <button type="button" onClick={() => props.onToggleModifier?.('|')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="kosok_kanan" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="kosok_kanan" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Kosok Kanan</span>
                 </button>
               </>
@@ -611,22 +611,22 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
             {props.onTogglePenanda && (
               <>
                 <button type="button" onClick={() => props.onTogglePenanda?.('f')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="andhegan" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="andhegan" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Andhegan</span>
                 </button>
                 <button type="button" onClick={() => props.onTogglePenanda?.('s')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="suwuk" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="suwuk" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Suwuk</span>
                 </button>
                 <button type="button" onClick={() => props.onTogglePenanda?.('o')} className="tool-btn">
-                  <KridhamardawaSvgGlyph glyph="napas" size={18} className="text-[#d4af37]" />
+                  <KridhamardawaSvgGlyph glyph="napas" size={18} className="text-[#8f6505] dark:text-[#f3d06b]" />
                   <span>Napas</span>
                 </button>
               </>
             )}
             {props.onCycleBarline && (
               <button type="button" onClick={props.onCycleBarline} className="tool-btn">
-                <span className="font-bold text-xs text-[#d4af37]">| :||</span>
+                <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">| :||</span>
                 <span>Garis Birama</span>
               </button>
             )}
@@ -670,7 +670,7 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
             )}
             {props.onOpenBirama && (
               <button type="button" onClick={props.onOpenBirama} className="tool-btn">
-                <span className="font-mono-tabular font-bold text-xs text-[#d4af37]">{props.score.birama || '4/4'}</span>
+                <span className="font-mono-tabular font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">{props.score.birama || '4/4'}</span>
                 <span>Tanda Birama</span>
               </button>
             )}
@@ -703,7 +703,7 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
                   onClick={() => props.onChangeLaras?.('slendro')}
                   className={`tool-btn ${props.score.laras === 'slendro' ? 'active' : ''}`}
                 >
-                  <span className="font-bold text-xs text-[#d4af37]">SL</span>
+                  <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">SL</span>
                   <span>Sléndro</span>
                 </button>
                 <button
@@ -711,7 +711,7 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
                   onClick={() => props.onChangeLaras?.('pelog')}
                   className={`tool-btn ${props.score.laras === 'pelog' ? 'active' : ''}`}
                 >
-                  <span className="font-bold text-xs text-[#d4af37]">PL</span>
+                  <span className="font-bold text-xs text-[#8f6505] dark:text-[#f3d06b]">PL</span>
                   <span>Pélog</span>
                 </button>
               </>
