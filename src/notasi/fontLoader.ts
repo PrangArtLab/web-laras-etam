@@ -135,6 +135,8 @@ export async function registerFontBufferInBrowser(
   });
   await face.load();
   document.fonts.add(face);
+  // Pastikan font benar-benar siap sebelum komponen notasi dirender ulang
+  await document.fonts.load(`${weight === '700' ? 'bold ' : ''}24px "Kridhamardawa"`);
 }
 
 export async function loadSavedFontsFromDb(): Promise<StoredFontRecord[]> {

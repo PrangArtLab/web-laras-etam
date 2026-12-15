@@ -1,14 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face {
-  font-family: "Kridhamardawa";
-  src: url("/fonts/Kridhamardawa.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Token desain Studio Nusantara — Terang: Crisp Slate & Gold; Gelap: Midnight Navy Blue & Gold */
 :root {
   --bg: #e6ebf4;

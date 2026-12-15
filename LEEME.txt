@@ -1,0 +1,18 @@
+Perbaikan simbol Kridhamardawa (Laras Etam)
+
+Timpa file berikut di repo sesuai path-nya:
+  src/index.css                  <- index.css (blok @font-face rusak dihapus)
+  src/notasi/fontLoader.ts       <- fontLoader.ts (nama berkas font sesuai PDF, muat regular + bold, document.fonts.load)
+  src/notasi/kridhamardawa.ts    <- kridhamardawa.ts (referensi .ico dihapus; ganti pemakaian icons dengan KridhamardawaSymbol)
+  src/notasi/KridhamardawaSymbol.tsx  <- komponen baru (SVG dari TTF, fallback ke font)
+  scripts/export_glyph_svg.py    <- skrip ekspor glyph dari TTF resmi (sudah diperbaiki: viewBox dari bounding box)
+  public/glyphs/                 <- SVG siap pakai hasil ekspor regular + bold (94 glyph masing-masing)
+
+Langkah:
+  1. Letakkan kridhamardawa-regular.ttf (dan kridhamardawa-bold.ttf bila ada) di public/fonts/
+  2. (Opsional, SVG sudah disertakan di folder glyphs/. Jalankan ulang bila font berubah:)
+     python scripts/export_glyph_svg.py public/fonts/kridhamardawa-regular.ttf public/fonts/kridhamardawa-bold.ttf public/glyphs
+     (sesuaikan path bold; hasil: public/glyphs/regular/*.svg dan public/glyphs/bold/*.svg)
+  3. Ganti pemakaian symbol.icons.regular / .bold dengan:
+     <KridhamardawaSymbol char={symbol.char} weight="regular" />
+  4. Build ulang; TypeScript akan menunjukkan sisa pemakaian icons yang belum diganti.
