@@ -93,10 +93,10 @@ import {
   saveMotifs,
   savePerangkatProfiles,
   savePreferences,
+  saveProjectLocally,
   saveScoreSnapshot,
   saveSymbolFavorites,
   saveTuning,
-  upsertProject,
 } from './editor/storage';
 import {
   FilePickerHandle,
@@ -839,7 +839,7 @@ export default function App() {
             localScoresToUpload.push(localScore);
           } else {
             mergedById.set(cloudScore.id, cloudScore);
-            upsertProject(cloudScore, false);
+            await saveProjectLocally(cloudScore);
           }
         }
         for (const localScore of localById.values()) {
@@ -910,10 +910,18 @@ export default function App() {
 
     setSaveStatusText('Menyimpan...');
     const timer = window.setTimeout(() => {
-      const res = upsertProject(score, false);
-      if (res.data) setGuestProjects(res.data);
-      if (user?.emailVerified) markProjectDirty(score.id, user.uid);
-      setSaveStatusText(isOnline ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)');
+      void saveProjectLocally(score)
+        .then((res) => {
+          setGuestProjects(res.data);
+          if (user?.emailVerified) markProjectDirty(score.id, user.uid);
+          setSaveStatusText(isOnline ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)');
+        })
+        .catch((error: unknown) => {
+          const message =
+            error instanceof Error ? error.message : 'Gagal menyimpan partitur di perangkat.';
+          setSaveStatusText(`Gagal menyimpan lokal: ${message}`);
+          rawDispatch({ type: 'SET_TOAST', toast: { type: 'error', message } });
+        });
     }, 800);
     const cloudTimer =
       user?.emailVerified &&
@@ -1158,8 +1166,8 @@ export default function App() {
       setReadOnlyShare(false);
       localFileHandleRef.current = opened.handle;
       setLocalFileName(opened.fileName);
-      const res = upsertProject(opened.score, false);
-      if (res.data) setGuestProjects(res.data);
+      const res = await saveProjectLocally(opened.score);
+      setGuestProjects(res.data);
       skipNextAutoSaveRef.current = true;
       rawDispatch({ type: 'LOAD_SCORE', score: opened.score });
       setCurrentPage('editor');
@@ -1193,8 +1201,8 @@ export default function App() {
         if (result.cancelled) return;
         localFileHandleRef.current = result.handle;
         setLocalFileName(result.fileName);
-        const res = upsertProject(score, false);
-        if (res.data) setGuestProjects(res.data);
+        const res = await saveProjectLocally(score);
+        setGuestProjects(res.data);
         setSaveStatusText('Tersimpan Lokal');
         rawDispatch({
           type: 'SET_TOAST',
@@ -1221,29 +1229,36 @@ export default function App() {
 
   const handleSaveExplicit = useCallback(async () => {
     if (readOnlyShare) return;
-    const localRes = upsertProject(score, false);
-    if (localRes.data) setGuestProjects(localRes.data);
+    try {
+      const localRes = await saveProjectLocally(score);
+      setGuestProjects(localRes.data);
 
-    let savedDiskFileName: string | null = null;
-    if (localFileHandleRef.current) {
-      const diskRes = await saveScoreToLocalFile(score, localFileHandleRef.current, false);
-      if (!diskRes.cancelled) {
-        localFileHandleRef.current = diskRes.handle;
-        savedDiskFileName = diskRes.fileName;
-        setLocalFileName(diskRes.fileName);
+      let savedDiskFileName: string | null = null;
+      if (localFileHandleRef.current) {
+        const diskRes = await saveScoreToLocalFile(score, localFileHandleRef.current, false);
+        if (!diskRes.cancelled) {
+          localFileHandleRef.current = diskRes.handle;
+          savedDiskFileName = diskRes.fileName;
+          setLocalFileName(diskRes.fileName);
+        }
       }
-    }
 
-    setSaveStatusText(isOnline ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)');
-    rawDispatch({
-      type: 'SET_TOAST',
-      toast: {
-        type: 'info',
-        message: savedDiskFileName
-          ? `Tersimpan lokal ke perangkat & file "${savedDiskFileName}".`
-          : 'Partitur tersimpan aman di perangkat.',
-      },
-    });
+      setSaveStatusText(isOnline ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)');
+      rawDispatch({
+        type: 'SET_TOAST',
+        toast: {
+          type: 'info',
+          message: savedDiskFileName
+            ? `Tersimpan lokal ke perangkat & file "${savedDiskFileName}".`
+            : 'Partitur tersimpan aman di perangkat.',
+        },
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal menyimpan partitur di perangkat.';
+      setSaveStatusText(`Gagal menyimpan lokal: ${message}`);
+      rawDispatch({ type: 'SET_TOAST', toast: { type: 'error', message } });
+    }
   }, [readOnlyShare, score, isOnline]);
 
   // Handler Keyboard Global (Windows Ctrl & macOS Cmd + Editor)
@@ -4179,7 +4194,7 @@ export default function App() {
           tuning,
           preferences: prefs,
         }}
-        onRestoreStudioArchive={(archive) => {
+        onRestoreStudioArchive={async (archive) => {
           if (archive.customPacks.length > 0) {
             setCustomPacks(archive.customPacks);
           }
@@ -4199,10 +4214,12 @@ export default function App() {
             handleUpdatePrefs(archive.preferences);
           }
           if (archive.scores.length > 0) {
-            archive.scores.forEach((sc) => {
-              upsertProject(sc, false);
-            });
-            setGuestProjects(loadSavedProjects());
+            let savedProjects: Score[] = [];
+            for (const archiveScore of archive.scores) {
+              const result = await saveProjectLocally(archiveScore);
+              savedProjects = result.data;
+            }
+            setGuestProjects(savedProjects);
             stopPlayback();
             skipNextAutoSaveRef.current = true;
             rawDispatch({ type: 'LOAD_SCORE', score: archive.scores[0] });

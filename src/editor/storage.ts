@@ -136,29 +136,49 @@ export function getLastActiveProjectId(): string | null {
   }
 }
 
-export function upsertProject(
+export async function saveProjectLocally(
   score: Score,
-  enforceGuestCap = true
-): { ok: boolean; data?: Score[] } {
-  const list = loadSavedProjects();
-  const idx = list.findIndex((p) => p.id === score.id);
-  let next = [...list];
+  enforceGuestCap = false
+): Promise<{ data: Score[] }> {
+  const [idbProjects, localProjects] = await Promise.all([
+    idbGetAllProjects(),
+    Promise.resolve(loadSavedProjects()),
+  ]);
+  const merged = new Map<string, Score>();
+  idbProjects.forEach((project) => merged.set(project.id, project));
+  localProjects.forEach((project) => merged.set(project.id, project));
+  const projects = Array.from(merged.values());
+  const idx = projects.findIndex((project) => project.id === score.id);
+  const next = [...projects];
   if (idx >= 0) {
     next[idx] = score;
   } else {
     next.unshift(score);
-    if (enforceGuestCap && next.length > 5) {
-      next = next.slice(0, 5);
-    }
+    if (enforceGuestCap && next.length > 5) next.length = 5;
   }
-  const ok = writeJson(KEYS.projects, next);
+
+  const localStorageSaved = writeJson(KEYS.projects, next);
   try {
     window.localStorage.setItem(KEYS.activeId, score.id);
   } catch {
-    // Abaikan
+    // IndexedDB remains the primary store if localStorage is unavailable.
   }
-  void idbPutProject(score);
-  return { ok, data: next };
+
+  let indexedDbSaved = false;
+  let indexedDbError: unknown;
+  try {
+    await idbPutProject(score);
+    indexedDbSaved = true;
+  } catch (error) {
+    indexedDbError = error;
+  }
+  if (!localStorageSaved && !indexedDbSaved) {
+    const detail =
+      indexedDbError instanceof Error ? ` ${indexedDbError.message}` : '';
+    throw new Error(`Partitur tidak dapat disimpan di perangkat.${detail}`);
+  }
+
+  return { data: next };
 }
 
 export function deleteSavedProject(id: string): Score[] {

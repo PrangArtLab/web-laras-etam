@@ -28,17 +28,14 @@ function openLocalDb(): Promise<IDBDatabase> {
 }
 
 export async function idbPutProject(score: Score): Promise<void> {
-  try {
-    const db = await openLocalDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_PROJECTS, 'readwrite');
-      tx.objectStore(STORE_PROJECTS).put(score);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  } catch {
-    // Abaikan jika IndexedDB terblokir
-  }
+  const db = await openLocalDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+    tx.objectStore(STORE_PROJECTS).put(score);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error('Gagal menyimpan partitur ke IndexedDB.'));
+    tx.onabort = () => reject(tx.error ?? new Error('Penyimpanan partitur dibatalkan.'));
+  });
 }
 
 export async function idbGetAllProjects(): Promise<Score[]> {

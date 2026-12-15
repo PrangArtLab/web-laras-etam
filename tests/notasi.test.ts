@@ -49,6 +49,7 @@ import { createInitialEditorState, editorReducer } from '../src/editor/reducer';
 import { buildPlaybackPlan } from '../src/playback/scheduler';
 import { encodeWavPcm16 } from '../src/export/exportWav';
 import { importScoreFromJsonString } from '../src/export/exportJson';
+import { saveProjectLocally } from '../src/editor/storage';
 import {
   CATALOG_BY_ID,
   FULL_INSTRUMENT_CATALOG,
@@ -1490,6 +1491,66 @@ test('SELECT_ALL_TRACK follows the active hand and variable gatra lengths', () =
       [3, 0],
     ],
   );
+});
+
+test('saveProjectLocally confirms the localStorage fallback when IndexedDB is unavailable', async () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const values = new Map<string, string>();
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      localStorage: {
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, value: string) => values.set(key, value),
+        removeItem: (key: string) => values.delete(key),
+      },
+    },
+  });
+
+  try {
+    const score = createBlankScore({ notasi: 'kepatihan' });
+    const result = await saveProjectLocally(score);
+    const saved = [...values.entries()].find(([key]) => key.includes('projects'));
+    assert.ok(saved);
+    assert.equal(JSON.parse(saved[1])[0].id, score.id);
+    assert.equal(result.data[0].id, score.id);
+  } finally {
+    if (originalWindow) {
+      Object.defineProperty(globalThis, 'window', originalWindow);
+    } else {
+      Reflect.deleteProperty(globalThis, 'window');
+    }
+  }
+});
+
+test('saveProjectLocally reports failure when both local stores are unavailable', async () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      localStorage: {
+        getItem: () => {
+          throw new Error('Storage unavailable');
+        },
+        setItem: () => {
+          throw new Error('Storage unavailable');
+        },
+      },
+    },
+  });
+
+  try {
+    await assert.rejects(
+      saveProjectLocally(createBlankScore({ notasi: 'kepatihan' })),
+      /Partitur tidak dapat disimpan di perangkat/,
+    );
+  } finally {
+    if (originalWindow) {
+      Object.defineProperty(globalThis, 'window', originalWindow);
+    } else {
+      Reflect.deleteProperty(globalThis, 'window');
+    }
+  }
 });
 
 test('COPY_SELECTION and PASTE_AT_ACTIVE copy a selected range', () => {

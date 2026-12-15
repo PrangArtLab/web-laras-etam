@@ -35,7 +35,7 @@ interface DownloadCenterModalProps {
     tuning?: TuningMap;
     preferences?: EditorPreferences;
   };
-  onRestoreStudioArchive?: (archive: LarasEtamBackupArchive) => void;
+  onRestoreStudioArchive?: (archive: LarasEtamBackupArchive) => void | Promise<void>;
   onNotify: (type: 'info' | 'warning' | 'error', message: string) => void;
   onAfterRestore: (
     restored: Awaited<ReturnType<typeof restoreFullWorkspaceBackup>>['restored'],
@@ -115,7 +115,7 @@ export function DownloadCenterModal({
     try {
       const raw = await file.text();
       const parsed = parseBackupArchive(raw);
-      onRestoreStudioArchive?.(parsed);
+      await onRestoreStudioArchive?.(parsed);
       onNotify(
         'info',
         `Arsip Studio dipulihkan (${parsed.scores.length} partitur, ${parsed.customPacks.length} paket simbol).`
