@@ -83,6 +83,39 @@
     padding-right: env(safe-area-inset-right, 0px);
   }
 
+  @media (max-width: 639px) {
+    .instrument-track-header {
+      align-items: stretch !important;
+    }
+
+    .instrument-track-name-row {
+      width: 100% !important;
+      flex-wrap: wrap;
+    }
+
+    .instrument-name-input {
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0;
+    }
+
+    .instrument-track-actions {
+      width: 100% !important;
+      justify-content: flex-end;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .instrument-action-button,
+    .instrument-name-input {
+      min-height: 44px;
+    }
+
+    .instrument-action-button {
+      min-width: 44px;
+    }
+  }
+
   .font-display {
     font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
     text-wrap: balance;

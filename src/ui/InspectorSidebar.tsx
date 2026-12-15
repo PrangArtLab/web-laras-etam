@@ -527,7 +527,7 @@ export function InspectorSidebar({
                             </button>
                           </div>
                         ))}
-                        <div className="flex items-center gap-1">
+                        <div className="instrument-track-header flex items-center gap-1 flex-wrap">
                           <select
                             value={stackDeg}
                             onChange={(e) => {
@@ -1353,7 +1353,7 @@ export function InspectorSidebar({
                             onChange={(e) => onUpdateInstrumentLabel(bi, ii, e.target.value)}
                             aria-label={`Nama instrumen ${ins.label}`}
                             title="Tulis nama instrumen secara bebas"
-                            className="flex-1 px-1.5 py-0.5 rounded border border-[#E2E6EE] dark:border-[#1f355e] bg-white dark:bg-[#091224] text-[11px]"
+                            className="instrument-name-input flex-1 min-w-[150px] min-h-[44px] px-2 py-1 rounded border border-[#E2E6EE] dark:border-[#1f355e] bg-white dark:bg-[#091224] text-[11px]"
                           />
                           <button
                             type="button"
@@ -1361,7 +1361,7 @@ export function InspectorSidebar({
                             onClick={() => onReorderInstrument(bi, ii, -1)}
                             aria-label={`Naikkan instrumen ${ins.label}`}
                             title="Naikkan posisi instrumen"
-                            className="p-0.5 border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
+                            className="instrument-action-button min-h-[44px] min-w-[44px] p-1 inline-flex items-center justify-center border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
                           >
                             <ArrowUp className="w-3 h-3" />
                           </button>
@@ -1371,7 +1371,7 @@ export function InspectorSidebar({
                             onClick={() => onReorderInstrument(bi, ii, 1)}
                             aria-label={`Turunkan instrumen ${ins.label}`}
                             title="Turunkan posisi instrumen"
-                            className="p-0.5 border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
+                            className="instrument-action-button min-h-[44px] min-w-[44px] p-1 inline-flex items-center justify-center border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
                           >
                             <ArrowDown className="w-3 h-3" />
                           </button>
@@ -1379,7 +1379,7 @@ export function InspectorSidebar({
                             <button
                               type="button"
                               onClick={() => onRemoveInstrument(bi, ii)}
-                              className="p-0.5 text-[#DC2626]"
+                              className="instrument-action-button min-h-[44px] min-w-[44px] p-1 inline-flex items-center justify-center text-[#DC2626]"
                               title="Hapus instrumen"
                             >
                               <Trash2 className="w-3 h-3" />
