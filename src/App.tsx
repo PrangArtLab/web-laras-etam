@@ -143,7 +143,6 @@ import { FloatingNavigatorPanel } from './ui/FloatingNavigatorPanel';
 import { EngravingHouseStyleModal } from './ui/EngravingHouseStyleModal';
 import { WorksheetModal } from './ui/WorksheetModal';
 import { HomeProjectsView } from './ui/HomeProjectsView';
-import { EventRundownView } from './ui/EventRundownView';
 import { MobileSelectionToolbar } from './ui/MobileSelectionToolbar';
 import { MixerPerangkatModal } from './ui/MixerPerangkatModal';
 import { AccountView } from './ui/AccountView';
@@ -2798,22 +2797,7 @@ export default function App() {
         />
       )}
 
-      {/* HALAMAN RUNDOWN & PENDAFTARAN ACARA */}
-      {currentPage === 'rundown' && (
-        <EventRundownView
-          scores={projectsForHome}
-          onNavigateEditorWithScore={(s) => {
-            stopPlayback();
-            setReadOnlyShare(false);
-            localFileHandleRef.current = null;
-            setLocalFileName(null);
-            skipNextAutoSaveRef.current = true;
-            rawDispatch({ type: 'LOAD_SCORE', score: s });
-            setCurrentPage('editor');
-          }}
-          onBackHome={() => setCurrentPage('home')}
-        />
-      )}
+
 
       {/* HALAMAN EDITOR UTAMA */}
       {currentPage === 'editor' && (
@@ -3696,12 +3680,11 @@ export default function App() {
           aria-label="Navigasi Cepat Ponsel"
           className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe bg-white/95 dark:bg-[#091224]/95 backdrop-blur-md border-t border-[#cbd5e6] dark:border-[#1f355e]"
         >
-          <div className="grid grid-cols-4 h-14">
+          <div className="grid grid-cols-3 h-14">
             {(
               [
                 ['home', 'Beranda', Home],
                 ['editor', 'Editor', Music2],
-                ['rundown', 'Acara', Calendar],
                 ['settings', 'Pengaturan', Settings],
               ] as const
             ).map(([page, label, Icon]) => {
