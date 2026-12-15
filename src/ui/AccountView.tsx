@@ -31,7 +31,9 @@ interface AccountViewProps {
   offlineSessionEmail?: string | null;
   localProjectCount: number;
   isOnline?: boolean;
+  cloudSyncStatus: string;
   onRefreshUser?: (u: User) => Promise<void> | void;
+  onBeforeAccountDelete?: (uid: string) => Promise<void>;
   onAccountDeleted: () => void;
 }
 
@@ -41,7 +43,9 @@ export function AccountView({
   offlineSessionEmail = null,
   localProjectCount,
   isOnline = true,
+  cloudSyncStatus,
   onRefreshUser,
+  onBeforeAccountDelete,
   onAccountDeleted,
 }: AccountViewProps) {
   const [busy, setBusy] = useState(false);
@@ -196,13 +200,21 @@ export function AccountView({
         <div className="rounded-xl border border-[#15803D]/40 bg-[#15803D]/10 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[#15803D] dark:text-[#7CC79A] font-semibold">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>
-              Akun Terverifikasi · {localProjectCount} partitur tersimpan luring di perangkat
-            </span>
+            <span>Akun Terverifikasi · {localProjectCount} partitur tersedia</span>
           </div>
           <span className="text-[11px] text-[#526075] dark:text-[#9eb0ce]">
-            Autentikasi saja · Nol kuota basis data server
+            Cache lokal aktif
           </span>
+        </div>
+      )}
+
+      {user?.emailVerified && (
+        <div
+          role="status"
+          className="rounded-xl border border-[#E2E6EE] dark:border-[#1f355e] bg-white dark:bg-[#091224] px-4 py-3 text-xs text-[#526075] dark:text-[#9eb0ce]"
+        >
+          <strong className="text-[#0F172A] dark:text-[#f1f5fb]">Status Cloud Firestore:</strong>{' '}
+          {cloudSyncStatus}
         </div>
       )}
 
@@ -321,6 +333,7 @@ export function AccountView({
                 try {
                   if (user) {
                     await reauthenticateCurrentUser(user, deletePass || undefined);
+                    await onBeforeAccountDelete?.(user.uid);
                     clearDriveUserSetup(user.uid);
                     await user.delete();
                   } else {

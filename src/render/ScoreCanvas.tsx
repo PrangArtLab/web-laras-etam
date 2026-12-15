@@ -1408,6 +1408,7 @@ export const ScoreCanvas: React.FC<ScoreCanvasProps> = ({
                         value={bag.label}
                         onChange={(e) => onUpdateSectionLabel(bi, e.target.value)}
                         aria-label={`Nama bagian ${bi + 1}`}
+                        title="Tulis nama bagian secara bebas, misalnya Buka atau Intro"
                         className="px-2 py-0.5 rounded bg-[#EEF1F6] dark:bg-[#0f1c36] text-xs font-bold uppercase tracking-wider text-[#18181B] dark:text-[#d4af37] border border-transparent focus:border-[#18181B] focus:outline-none w-36"
                       />
                     )}

@@ -77,6 +77,7 @@ import {
   getLastActiveProjectId,
   hasCompletedTour,
   hydrateWorkspaceFromIdb,
+  loadDirtyProjectIds,
   loadFloatingPadState,
   loadPerangkatProfiles,
   loadSavedMotifs,
@@ -85,7 +86,9 @@ import {
   loadSavedTuning,
   loadScoreSnapshots,
   loadSymbolFavorites,
+  markProjectDirty,
   markTourCompleted,
+  clearProjectDirty,
   saveFloatingPadState,
   saveMotifs,
   savePerangkatProfiles,
@@ -107,6 +110,12 @@ import {
   logoutUser,
   subscribeAuthState,
 } from './account/authService';
+import {
+  deleteScoreFromFirestore,
+  deleteUserScoresFromFirestore,
+  listScoresFromFirestore,
+  saveScoreToFirestore,
+} from './account/firestoreScoreStore';
 import { buildPlaybackPlan, LoopMode } from './playback/scheduler';
 import {
   DEFAULT_MIXER_STATE,
@@ -274,6 +283,8 @@ export default function App() {
     undefined,
     () => createInitialEditorState(getInitialScore(initialPrefs))
   );
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   // Navigasi & Preferensi — selalu mulai di Beranda saat masuk
   const [currentPage, setCurrentPage] = useState<AppPage>('home');
@@ -315,6 +326,9 @@ export default function App() {
   const [zoomPercent, setZoomPercent] = useState<number>(() => initialPrefs.zoomDefault || 100);
   const [pasteMode, setPasteMode] = useState<'overwrite' | 'insert'>('overwrite');
   const [saveStatusText, setSaveStatusText] = useState<string>('Tersimpan Lokal');
+  const [cloudSyncStatus, setCloudSyncStatus] = useState('Belum tersambung ke Firebase');
+  const [cloudSyncUid, setCloudSyncUid] = useState<string | null>(null);
+  const cloudSyncEditBaselineRef = useRef(0);
   const [snapshots, setSnapshots] = useState<ScoreVersionSnapshot[]>(() =>
     loadScoreSnapshots(state.score.id)
   );
@@ -377,6 +391,7 @@ export default function App() {
   const [guestProjects, setGuestProjects] = useState<Score[]>(() => loadSavedProjects());
   const skipNextAutoSaveRef = useRef<boolean>(false);
   const lastLocalEditMsRef = useRef<number>(0);
+  const localEditVersionRef = useRef(0);
 
   // Pengukuran viewport untuk zoom Pas Lebar / Pas Halaman & adaptasi layar sempit
   const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({
@@ -443,6 +458,7 @@ export default function App() {
         action.type !== 'CANCEL_PENDING'
       ) {
         lastLocalEditMsRef.current = Date.now();
+        localEditVersionRef.current += 1;
       }
       rawDispatch(action);
     },
@@ -725,7 +741,7 @@ export default function App() {
     };
   }, []);
 
-  // Pemberitahuan bersih bila ada parameter ?shared= (cloud share dinonaktifkan demi mode offline-only)
+  // Tautan berbagi lama tidak lagi membuka partitur, tetapi penyimpanan biasa tetap berjalan.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('shared')) {
@@ -734,13 +750,14 @@ export default function App() {
         type: 'SET_TOAST',
         toast: {
           type: 'info',
-          message: 'Aplikasi menggunakan penyimpanan luring otomatis di perangkat Anda.',
+          message:
+            'Tautan berbagi ini tidak aktif. Partitur tetap dapat disimpan lokal dan disinkronkan ke Firebase saat masuk.',
         },
       });
     }
   }, []);
 
-  // Langganan Firebase Auth ONLY (zero Firestore, zero Drive scope errors)
+  // Firebase Auth menentukan akun yang digunakan untuk sinkronisasi Firestore.
   useEffect(() => {
     const unsub = subscribeAuthState((u) => {
       setUser(u);
@@ -767,6 +784,118 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  useEffect(() => {
+    if (!authInitialized) return;
+    if (!user?.emailVerified) {
+      setCloudSyncUid(null);
+      setCloudSyncStatus('Masuk dengan akun Firebase terverifikasi untuk sinkronisasi.');
+      return;
+    }
+    if (!isOnline) {
+      setCloudSyncUid(null);
+      setCloudSyncStatus('Luring · perubahan tersimpan lokal dan menunggu koneksi.');
+      return;
+    }
+
+    let active = true;
+    const uid = user.uid;
+    const editStartedVersion = localEditVersionRef.current;
+    setCloudSyncUid(null);
+    setCloudSyncStatus('Menghubungkan ke Firebase...');
+
+    void listScoresFromFirestore(uid)
+      .then(async (cloudScores) => {
+        if (!active) return;
+        const localScores = loadSavedProjects();
+        const localById = new Map(localScores.map((item) => [item.id, item]));
+        const cloudById = new Map(cloudScores.map((item) => [item.id, item]));
+        const dirtyIds = new Set(loadDirtyProjectIds(uid));
+        const mergedById = new Map<string, Score>();
+        const localScoresToUpload: Score[] = [];
+        const currentScore = stateRef.current.score;
+        const latestLocalScore =
+          localById.has(currentScore.id) &&
+          new Date(currentScore.diperbarui).getTime() >
+            new Date(localById.get(currentScore.id)!.diperbarui).getTime()
+            ? currentScore
+            : localById.get(currentScore.id);
+        if (latestLocalScore) localById.set(currentScore.id, latestLocalScore);
+        const editedDuringSync = localEditVersionRef.current !== editStartedVersion;
+
+        for (const cloudScore of cloudScores) {
+          const localScore = localById.get(cloudScore.id);
+          const localNeedsUpload =
+            localScore &&
+            (dirtyIds.has(localScore.id) ||
+              (editedDuringSync && localScore.id === currentScore.id));
+          if (
+            localScore &&
+            localNeedsUpload &&
+            (dirtyIds.has(localScore.id) ||
+              new Date(localScore.diperbarui).getTime() >
+                new Date(cloudScore.diperbarui).getTime())
+          ) {
+            mergedById.set(localScore.id, localScore);
+            localScoresToUpload.push(localScore);
+          } else {
+            mergedById.set(cloudScore.id, cloudScore);
+            upsertProject(cloudScore, false);
+          }
+        }
+        for (const localScore of localById.values()) {
+          if (!cloudById.has(localScore.id)) {
+            mergedById.set(localScore.id, localScore);
+            if (
+              dirtyIds.has(localScore.id) ||
+              (editedDuringSync && localScore.id === currentScore.id)
+            ) {
+              localScoresToUpload.push(localScore);
+            }
+          }
+        }
+
+        const currentCloudScore = cloudById.get(currentScore.id);
+        const currentLocalScore = localById.get(currentScore.id);
+        if (
+          currentCloudScore &&
+          currentLocalScore &&
+          mergedById.get(currentScore.id) === currentCloudScore &&
+          localEditVersionRef.current === editStartedVersion
+        ) {
+          skipNextAutoSaveRef.current = true;
+          rawDispatch({ type: 'LOAD_SCORE', score: currentCloudScore });
+        }
+
+        setGuestProjects(
+          [...mergedById.values()].sort(
+            (a, b) =>
+              new Date(b.diperbarui).getTime() - new Date(a.diperbarui).getTime()
+          )
+        );
+        setCloudSyncStatus('Menyelaraskan perubahan lokal dengan Cloud Firestore...');
+
+        for (const localScore of localScoresToUpload) {
+          await saveScoreToFirestore(uid, localScore);
+          clearProjectDirty(localScore.id, uid);
+          if (!active) return;
+        }
+        cloudSyncEditBaselineRef.current = editStartedVersion;
+        setCloudSyncUid(uid);
+        setCloudSyncStatus(`Terhubung · ${cloudScores.length} partitur di Cloud Firestore`);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        const message =
+          error instanceof Error ? error.message : 'Gagal memuat partitur dari Firebase.';
+        setCloudSyncUid(null);
+        setCloudSyncStatus(`Sinkronisasi gagal: ${message}`);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authInitialized, user?.uid, user?.emailVerified, isOnline]);
+
   // Auto-save LOKAL debounce 800 ms (IndexedDB + localStorage) — sepenuhnya luring tanpa kuota server
   useEffect(() => {
     if (readOnlyShare) {
@@ -783,11 +912,37 @@ export default function App() {
     const timer = window.setTimeout(() => {
       const res = upsertProject(score, false);
       if (res.data) setGuestProjects(res.data);
+      if (user?.emailVerified) markProjectDirty(score.id, user.uid);
       setSaveStatusText(isOnline ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)');
     }, 800);
+    const cloudTimer =
+      user?.emailVerified &&
+      cloudSyncUid === user.uid &&
+      isOnline &&
+      localEditVersionRef.current !== cloudSyncEditBaselineRef.current
+        ? window.setTimeout(() => {
+            setSaveStatusText('Menyimpan ke Firebase...');
+            void saveScoreToFirestore(user.uid, score)
+              .then(() => {
+                clearProjectDirty(score.id, user.uid);
+                setSaveStatusText('Tersimpan di Firebase');
+              })
+              .catch((error: unknown) => {
+                const message =
+                  error instanceof Error
+                    ? error.message
+                    : 'Gagal menyimpan partitur ke Firebase.';
+                setSaveStatusText(`Gagal sinkron Firebase: ${message}`);
+                setCloudSyncStatus(`Sinkronisasi gagal: ${message}`);
+              });
+          }, 1500)
+        : undefined;
 
-    return () => window.clearTimeout(timer);
-  }, [score, isOnline, readOnlyShare]);
+    return () => {
+      window.clearTimeout(timer);
+      if (cloudTimer !== undefined) window.clearTimeout(cloudTimer);
+    };
+  }, [score, isOnline, readOnlyShare, user, cloudSyncUid]);
 
   // Timeout sekuens 8->7 / 9->7
   useEffect(() => {
@@ -1753,12 +1908,44 @@ export default function App() {
   };
 
   const handleDeleteProject = async (id: string) => {
+    if (user?.emailVerified) {
+      if (!isOnline || cloudSyncUid !== user.uid) {
+        rawDispatch({
+          type: 'SET_TOAST',
+          toast: {
+            type: 'error',
+            message: 'Hubungkan Firebase sebelum menghapus partitur dari akun.',
+          },
+        });
+        return;
+      }
+      try {
+        await deleteScoreFromFirestore(user.uid, id);
+      } catch (error) {
+        rawDispatch({
+          type: 'SET_TOAST',
+          toast: {
+            type: 'error',
+            message:
+              error instanceof Error ? error.message : 'Gagal menghapus partitur dari Firebase.',
+          },
+        });
+        return;
+      }
+    }
+
     const remaining = deleteSavedProject(id);
     setGuestProjects(remaining);
+    if (user?.emailVerified) clearProjectDirty(id, user.uid);
 
     rawDispatch({
       type: 'SET_TOAST',
-      toast: { type: 'info', message: 'Partitur dihapus dari penyimpanan perangkat.' },
+      toast: {
+        type: 'info',
+        message: user?.emailVerified
+          ? 'Partitur dihapus dari Firebase dan perangkat.'
+          : 'Partitur dihapus dari penyimpanan perangkat.',
+      },
     });
   };
 
@@ -2753,8 +2940,13 @@ export default function App() {
           offlineSessionEmail={cachedSession?.email ?? null}
           localProjectCount={projectsForHome.length}
           isOnline={isOnline}
+          cloudSyncStatus={cloudSyncStatus}
           onRefreshUser={async (refreshed) => {
             setUser(refreshed);
+          }}
+          onBeforeAccountDelete={async (uid) => {
+            setCloudSyncUid(null);
+            await deleteUserScoresFromFirestore(uid);
           }}
           onAccountDeleted={() => {
             clearGuestProjects();

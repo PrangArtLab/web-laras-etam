@@ -277,6 +277,45 @@ test('Score validation catches slendro 4/7 and editorReducer supports 120+ undo/
   assert.equal(state.future.length, 120);
 });
 
+test('section names can be customized and instrument order changes preserve track content', () => {
+  let state = createInitialEditorState(createBlankScore({ notasi: 'kepatihan' }));
+  const firstTrack = state.score.bagian[0].instrumen[0];
+  firstTrack.gatra[0].sel[0].lapisan[1] = { tipe: 'nada', derajat: 5, oktaf: 0 };
+  state = editorReducer(state, {
+    type: 'UPDATE_SCORE_DIRECT',
+    label: 'Ubah nama bagian',
+    updater: (score) => ({
+      ...score,
+      bagian: score.bagian.map((section, index) =>
+        index === 0 ? { ...section, label: 'Intro Bebas' } : section
+      ),
+    }),
+  });
+  state = editorReducer(state, {
+    type: 'ADD_INSTRUMENT',
+    bagianIdx: 0,
+    jenis: 'saron_demung',
+  });
+  const secondTrack = state.score.bagian[0].instrumen[1];
+
+  state = editorReducer(state, {
+    type: 'REORDER_INSTRUMENT',
+    bagianIdx: 0,
+    instrumenIdx: 1,
+    delta: -1,
+  });
+
+  assert.equal(state.score.bagian[0].label, 'Intro Bebas');
+  assert.equal(state.score.bagian[0].instrumen[0].id, secondTrack.id);
+  assert.equal(state.score.bagian[0].instrumen[1].id, firstTrack.id);
+  assert.equal(
+    state.score.bagian[0].instrumen[1].gatra[0].sel[0].lapisan[1]?.derajat,
+    5
+  );
+  state = editorReducer(state, { type: 'UNDO' });
+  assert.equal(state.score.bagian[0].instrumen[0].id, firstTrack.id);
+});
+
 test('Tuning frequencies, playback plan, and WAV PCM16 peak <= -1 dBFS', () => {
   const f1 = getNoteFrequency(1, 0, 'pelog', 'nem', 'C4');
   const f1Oct = getNoteFrequency(1, 1, 'pelog', 'nem', 'C4');

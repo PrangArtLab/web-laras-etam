@@ -1242,6 +1242,8 @@ export function InspectorSidebar({
                     type="text"
                     value={sec.label}
                     onChange={(e) => onUpdateSectionMeta(bi, { label: e.target.value })}
+                    aria-label={`Nama bagian ${bi + 1}`}
+                    title="Tulis nama bagian secara bebas, misalnya Buka atau Intro"
                     className="flex-1 px-2 py-1 rounded border border-[#E2E6EE] dark:border-[#1f355e] bg-[#F5F7FA] dark:bg-[#0f1c36] font-semibold"
                   />
                   <button
@@ -1349,12 +1351,16 @@ export function InspectorSidebar({
                             type="text"
                             value={ins.label}
                             onChange={(e) => onUpdateInstrumentLabel(bi, ii, e.target.value)}
+                            aria-label={`Nama instrumen ${ins.label}`}
+                            title="Tulis nama instrumen secara bebas"
                             className="flex-1 px-1.5 py-0.5 rounded border border-[#E2E6EE] dark:border-[#1f355e] bg-white dark:bg-[#091224] text-[11px]"
                           />
                           <button
                             type="button"
                             disabled={ii === 0}
                             onClick={() => onReorderInstrument(bi, ii, -1)}
+                            aria-label={`Naikkan instrumen ${ins.label}`}
+                            title="Naikkan posisi instrumen"
                             className="p-0.5 border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
                           >
                             <ArrowUp className="w-3 h-3" />
@@ -1363,6 +1369,8 @@ export function InspectorSidebar({
                             type="button"
                             disabled={ii === sec.instrumen.length - 1}
                             onClick={() => onReorderInstrument(bi, ii, 1)}
+                            aria-label={`Turunkan instrumen ${ins.label}`}
+                            title="Turunkan posisi instrumen"
                             className="p-0.5 border border-[#E2E6EE] dark:border-[#1f355e] rounded disabled:opacity-30"
                           >
                             <ArrowDown className="w-3 h-3" />

@@ -182,23 +182,37 @@ export function clearGuestProjects(): void {
 
 export type DirtySettingsKind = 'preferences' | 'motifs';
 
-export function loadDirtyProjectIds(): string[] {
-  const raw = readJson<unknown>(KEYS.dirtyProjects, []);
-  return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string' && v.length > 0) : [];
+function loadDirtyProjectsByUser(): Record<string, string[]> {
+  const raw = readJson<unknown>(KEYS.dirtyProjects, {});
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw).map(([uid, ids]) => [
+      uid,
+      Array.isArray(ids)
+        ? ids.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : [],
+    ])
+  );
 }
 
-export function markProjectDirty(id: string): void {
-  if (!id) return;
-  const current = loadDirtyProjectIds();
-  if (!current.includes(id)) {
-    writeJson(KEYS.dirtyProjects, [id, ...current].slice(0, 100));
-  }
+export function loadDirtyProjectIds(uid: string): string[] {
+  return loadDirtyProjectsByUser()[uid] ?? [];
 }
 
-export function clearProjectDirty(id: string): void {
-  if (!id) return;
-  const next = loadDirtyProjectIds().filter((item) => item !== id);
-  writeJson(KEYS.dirtyProjects, next);
+export function markProjectDirty(id: string, uid: string): void {
+  if (!id || !uid) return;
+  const projectsByUser = loadDirtyProjectsByUser();
+  const current = projectsByUser[uid] ?? [];
+  projectsByUser[uid] = [id, ...current.filter((item) => item !== id)].slice(0, 100);
+  writeJson(KEYS.dirtyProjects, projectsByUser);
+}
+
+export function clearProjectDirty(id: string, uid: string): void {
+  if (!id || !uid) return;
+  const projectsByUser = loadDirtyProjectsByUser();
+  projectsByUser[uid] = (projectsByUser[uid] ?? []).filter((item) => item !== id);
+  if (projectsByUser[uid].length === 0) delete projectsByUser[uid];
+  writeJson(KEYS.dirtyProjects, projectsByUser);
 }
 
 export function loadDirtySettingsFlags(): Record<DirtySettingsKind, boolean> {

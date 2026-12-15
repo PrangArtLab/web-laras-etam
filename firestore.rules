@@ -58,7 +58,6 @@ service cloud.firestore {
         && data.laras.size() >= 1
         && data.laras.size() <= 40
         && data.pathet is string
-        && data.pathet.size() >= 1
         && data.pathet.size() <= 40
         && data.isi is map
         && (!('chunkedBagian' in data) || data.chunkedBagian is bool)

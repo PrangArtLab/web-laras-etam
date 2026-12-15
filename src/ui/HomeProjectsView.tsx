@@ -104,7 +104,7 @@ export function HomeProjectsView({
             <p className="text-sm text-[#475569] dark:text-[#9eb0ce] leading-relaxed">
               Susun, dengarkan, dan ekspor partitur Kepatihan (Kridhamardawa v1.0), Not Angka,
               maupun Mode Campuran dari desktop, tablet, atau ponsel. Tersimpan luring otomatis di
-              perangkat Anda.
+              perangkat Anda dan disinkronkan ke Firebase saat masuk dengan akun terverifikasi.
             </p>
           </div>
 
