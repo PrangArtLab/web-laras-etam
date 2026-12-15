@@ -1443,6 +1443,86 @@ test('editorReducer supports SELECT_GATRA, SET_CELL_RANGE_SELECTION, SET_GATRA_O
   assert.equal(g1.pathetOverride, 'manyura');
 });
 
+test('COPY_GATRA and PASTE_GATRA_AFTER copy a complete gatra', () => {
+  const score = makeKepatihanTestScore();
+  let state = createInitialEditorState(score);
+  state = editorReducer(state, { type: 'INSERT_NOTE', derajat: 5, oktaf: 0 });
+  state = editorReducer(state, { type: 'COPY_GATRA' });
+
+  assert.ok(state.gatraClipboard);
+  assert.equal(state.gatraClipboard.sel.length, 4);
+
+  const beforeCount = state.score.bagian[0].instrumen[0].gatra.length;
+  state = editorReducer(state, { type: 'PASTE_GATRA_AFTER' });
+  const gatra = state.score.bagian[0].instrumen[0].gatra;
+
+  assert.equal(gatra.length, beforeCount + 1);
+  assert.equal(gatra[1].nomor, 2);
+  assert.equal(gatra[1].sel[0].lapisan[1]?.tipe, 'nada');
+});
+
+test('SELECT_ALL_TRACK follows the active hand and variable gatra lengths', () => {
+  const score = makeKepatihanTestScore();
+  const ins = score.bagian[0].instrumen[0];
+  ins.gatra[0].selKiri = [createEmptyCell(0), createEmptyCell(1), createEmptyCell(2)];
+  ins.gatra[1].selKiri = [createEmptyCell(0), createEmptyCell(1)];
+  ins.gatra[2].selKiri = [createEmptyCell(0)];
+  ins.gatra[3].selKiri = [createEmptyCell(0)];
+  let state = createInitialEditorState(score);
+  state = editorReducer(state, {
+    type: 'SET_ACTIVE_CELL',
+    address: { bagianIdx: 0, instrumenIdx: 0, gatraIdx: 0, selIdx: 0, barisTangan: 'kiri' },
+  });
+
+  state = editorReducer(state, { type: 'SELECT_ALL_TRACK' });
+
+  assert.equal(state.explicitSelection.length, 7);
+  assert.ok(state.explicitSelection.every((address) => address.barisTangan === 'kiri'));
+  assert.deepEqual(
+    state.explicitSelection.map((address) => [address.gatraIdx, address.selIdx]),
+    [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [3, 0],
+    ],
+  );
+});
+
+test('COPY_SELECTION and PASTE_AT_ACTIVE copy a selected range', () => {
+  const score = makeKepatihanTestScore();
+  let state = createInitialEditorState(score);
+  state = editorReducer(state, {
+    type: 'UPDATE_SCORE_DIRECT',
+    recordHistory: false,
+    updater: (nextScore) => {
+      const gatra = nextScore.bagian[0].instrumen[0].gatra[0];
+      gatra.sel[0].lapisan[1] = { tipe: 'nada', derajat: 5, oktaf: 0 };
+      gatra.sel[1].lapisan[1] = { tipe: 'nada', derajat: 6, oktaf: 0 };
+      return nextScore;
+    },
+  });
+  state = editorReducer(state, {
+    type: 'SET_CELL_RANGE_SELECTION',
+    anchor: { bagianIdx: 0, instrumenIdx: 0, gatraIdx: 0, selIdx: 0, barisTangan: 'kanan' },
+    focus: { bagianIdx: 0, instrumenIdx: 0, gatraIdx: 0, selIdx: 1, barisTangan: 'kanan' },
+  });
+  state = editorReducer(state, { type: 'COPY_SELECTION' });
+  assert.equal(state.clipboard.length, 2);
+
+  state = editorReducer(state, {
+    type: 'SET_ACTIVE_CELL',
+    address: { bagianIdx: 0, instrumenIdx: 0, gatraIdx: 1, selIdx: 0, barisTangan: 'kanan' },
+  });
+  state = editorReducer(state, { type: 'PASTE_AT_ACTIVE', mode: 'overwrite' });
+  const target = state.score.bagian[0].instrumen[0].gatra[1];
+  assert.equal(target.sel[0].lapisan[1]?.tipe, 'nada');
+  assert.equal(target.sel[1].lapisan[1]?.tipe, 'nada');
+});
+
 test('KRIDHAMARDAWA_SYMBOLS includes all 9 categories, 28 kendhang strokes, and expected characters', () => {
   const categories = new Set(KRIDHAMARDAWA_SYMBOLS.map((s) => s.category));
   assert.deepEqual(

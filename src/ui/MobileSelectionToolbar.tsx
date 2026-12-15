@@ -23,6 +23,8 @@ interface MobileSelectionToolbarProps {
   onSelectAll: () => void;
   onSelectGatra: () => void;
   onSelectBlock: () => void;
+  onCopyGatra?: () => void;
+  onPasteGatra?: () => void;
   onOpenPalette: () => void;
   onClose: () => void;
 }
@@ -39,6 +41,8 @@ export function MobileSelectionToolbar({
   onSelectAll,
   onSelectGatra,
   onSelectBlock,
+  onCopyGatra,
+  onPasteGatra,
   onOpenPalette,
   onClose,
 }: MobileSelectionToolbarProps) {
@@ -106,6 +110,32 @@ export function MobileSelectionToolbar({
           <Trash2 className="w-3.5 h-3.5 text-red-300" />
           <span>Hapus {unitLabel}</span>
         </button>
+
+        {onCopyGatra && (
+          <button
+            type="button"
+            onClick={onCopyGatra}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[#17294d] active:bg-[#1f355e] transition-all font-medium text-[11px] sm:text-xs text-[#f1f5fb] active:scale-95 whitespace-nowrap"
+            title={`Salin seluruh ${unitLabel.toLowerCase()} aktif`}
+            aria-label={`Salin ${unitLabel}`}
+          >
+            <Copy className="w-3.5 h-3.5 text-[#d4af37]" />
+            <span>Salin {unitLabel}</span>
+          </button>
+        )}
+
+        {onPasteGatra && (
+          <button
+            type="button"
+            onClick={onPasteGatra}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[#17294d] active:bg-[#1f355e] transition-all font-medium text-[11px] sm:text-xs text-[#f1f5fb] active:scale-95 whitespace-nowrap"
+            title={`Tempel ${unitLabel.toLowerCase()} dari papan klip`}
+            aria-label={`Tempel ${unitLabel}`}
+          >
+            <Clipboard className="w-3.5 h-3.5 text-[#d4af37]" />
+            <span>Tempel {unitLabel}</span>
+          </button>
+        )}
 
         {/* Tombol Tutup pada potret layar ponsel */}
         <button

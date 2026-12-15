@@ -121,6 +121,9 @@ interface RibbonTabBarProps {
   onRemoveGatra?: () => void;
   onDeleteSelection?: () => void;
   onSelectAll?: () => void;
+  onSelectGatra?: () => void;
+  onCopyGatra?: () => void;
+  onPasteGatra?: () => void;
   onDuplicateGatra: () => void;
   onToggleBreak: (kind: 'system' | 'page') => void;
   onAddSection: (notasi?: 'kepatihan' | 'angka' | 'ganda') => void;
@@ -399,6 +402,12 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
                 <span>Pilih Semua</span>
               </button>
             )}
+            {props.onSelectGatra && (
+              <button type="button" onClick={props.onSelectGatra} className="tool-btn">
+                <Columns className="w-4 h-4 text-[#d4af37]" />
+                <span>Pilih {unitSing}</span>
+              </button>
+            )}
             {sep}
             {props.onOpenInstrumentSelector && (
               <button type="button" onClick={props.onOpenInstrumentSelector} className="tool-btn">
@@ -420,6 +429,18 @@ export function RibbonTabBar(props: RibbonTabBarProps) {
               <Copy className="w-4 h-4 text-[#d4af37]" />
               <span>Gandakan</span>
             </button>
+            {props.onCopyGatra && (
+              <button type="button" onClick={props.onCopyGatra} className="tool-btn">
+                <Copy className="w-4 h-4 text-[#d4af37]" />
+                <span>Salin {unitSing}</span>
+              </button>
+            )}
+            {props.onPasteGatra && (
+              <button type="button" onClick={props.onPasteGatra} className="tool-btn">
+                <ClipboardPaste className="w-4 h-4 text-[#d4af37]" />
+                <span>Tempel {unitSing}</span>
+              </button>
+            )}
             {sep}
             <button type="button" onClick={() => props.onTranspose(1)} className="tool-btn">
               <ArrowUpDown className="w-4 h-4 text-[#d4af37]" />

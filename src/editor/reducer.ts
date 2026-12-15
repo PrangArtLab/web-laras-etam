@@ -68,6 +68,7 @@ export interface EditorState {
   explicitSelection: CellAddress[];
   selectionFilter: SelectionFilterState;
   clipboard: Cell[];
+  gatraClipboard: Gatra | null;
   pendingSequence: '8' | '9' | null;
   pendingModifiers: string[];
   pendingPlesedan: 1 | 2 | 3 | 4 | 5 | 6 | 7 | null;
@@ -174,6 +175,8 @@ export type EditorAction =
   | { type: 'COPY_SELECTION' }
   | { type: 'CUT_SELECTION' }
   | { type: 'PASTE_AT_ACTIVE'; mode: 'overwrite' | 'insert' }
+  | { type: 'COPY_GATRA' }
+  | { type: 'PASTE_GATRA_AFTER' }
   | { type: 'SELECT_ALL_TRACK' }
   | { type: 'SET_SELECTION_FILTER'; patch: Partial<SelectionFilterState> }
   | { type: 'SELECT_SIMILAR'; mode: 'derajat' | 'kolotomik' }
@@ -262,6 +265,7 @@ export function createInitialEditorState(score: Score): EditorState {
       lirik: true,
     },
     clipboard: [],
+    gatraClipboard: null,
     pendingSequence: null,
     pendingModifiers: [],
     pendingPlesedan: null,
@@ -1484,7 +1488,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'PASTE_AT_ACTIVE': {
       if (state.clipboard.length === 0) return state;
       const nextScore = cloneScore(state.score);
-      let cursor = { ...state.activeCell };
+      const selected = getAllSelectedAddresses(state);
+      let cursor = {
+        ...(selected.length > 0 ? selected[0] : state.activeCell),
+      };
       const bag = nextScore.bagian[cursor.bagianIdx];
       const ins = bag?.instrumen[cursor.instrumenIdx];
       if (!ins) return state;
@@ -1513,19 +1520,48 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return pushHistory(state, `Tempel (${action.mode})`, nextScore);
     }
 
+    case 'COPY_GATRA': {
+      const gtr =
+        state.score.bagian[state.activeCell.bagianIdx]?.instrumen[state.activeCell.instrumenIdx]
+          ?.gatra[state.activeCell.gatraIdx];
+      if (!gtr) return state;
+      return {
+        ...state,
+        gatraClipboard: JSON.parse(JSON.stringify(gtr)) as Gatra,
+        toast: { type: 'info', message: `1 ${resolveNotationContext(state.score, state.activeCell.bagianIdx).terms.unitSingular.toLowerCase()} disalin.` },
+      };
+    }
+
+    case 'PASTE_GATRA_AFTER': {
+      if (!state.gatraClipboard) return state;
+      const nextScore = cloneScore(state.score);
+      const ins =
+        nextScore.bagian[state.activeCell.bagianIdx]?.instrumen[state.activeCell.instrumenIdx];
+      if (!ins) return state;
+      const copy = JSON.parse(JSON.stringify(state.gatraClipboard)) as Gatra;
+      copy.id = genId('gatra');
+      copy.sel.forEach((s) => (s.id = genId('sel')));
+      copy.selKiri?.forEach((s) => (s.id = genId('sel')));
+      ins.gatra.splice(state.activeCell.gatraIdx + 1, 0, copy);
+      renumberGatras(nextScore);
+      return pushHistory(state, 'Tempel gatra', nextScore);
+    }
+
     case 'SELECT_ALL_TRACK': {
       const ins =
         state.score.bagian[state.activeCell.bagianIdx]?.instrumen[state.activeCell.instrumenIdx];
       if (!ins) return state;
       const all: CellAddress[] = [];
+      const hand = state.activeCell.barisTangan ?? 'kanan';
       ins.gatra.forEach((g, gi) => {
-        g.sel.forEach((_s, si) => {
+        const cells = hand === 'kiri' && g.selKiri ? g.selKiri : g.sel;
+        cells.forEach((_s, si) => {
           all.push({
             bagianIdx: state.activeCell.bagianIdx,
             instrumenIdx: state.activeCell.instrumenIdx,
             gatraIdx: gi,
             selIdx: si,
-            barisTangan: state.activeCell.barisTangan ?? 'kanan',
+            barisTangan: hand,
           });
         });
       });

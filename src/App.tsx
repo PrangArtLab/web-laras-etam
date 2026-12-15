@@ -3154,6 +3154,17 @@ export default function App() {
               }
               onDeleteSelection={() => dispatch({ type: 'DELETE_SELECTION' })}
               onSelectAll={() => dispatch({ type: 'SELECT_ALL_TRACK' })}
+              onSelectGatra={() =>
+                dispatch({
+                  type: 'SELECT_GATRA',
+                  bagianIdx: activeCell.bagianIdx,
+                  instrumenIdx: activeCell.instrumenIdx,
+                  gatraIdx: activeCell.gatraIdx,
+                  barisTangan: activeCell.barisTangan,
+                })
+              }
+              onCopyGatra={() => dispatch({ type: 'COPY_GATRA' })}
+              onPasteGatra={() => dispatch({ type: 'PASTE_GATRA_AFTER' })}
               onDuplicateGatra={() => dispatch({ type: 'DUPLICATE_GATRA' })}
               onToggleBreak={(kind) =>
                 dispatch({
@@ -4554,6 +4565,8 @@ export default function App() {
             });
             setMobileToolbarVisible(false);
           }}
+          onCopyGatra={() => dispatch({ type: 'COPY_GATRA' })}
+          onPasteGatra={() => dispatch({ type: 'PASTE_GATRA_AFTER' })}
           onSelectAll={() => {
             dispatch({ type: 'SELECT_ALL_TRACK' });
             setMobileToolbarVisible(true);
