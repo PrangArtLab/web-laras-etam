@@ -195,7 +195,7 @@ test('Kridhamardawa raw string serialization for kolotomik, duration, and kempyu
   );
   assert.equal(
     tokenToKridhamardawaRaw({ tipe: 'nada', derajat: 3, oktaf: 0, mod: ['G'] }),
-    '03'
+    'g3'
   );
   assert.equal(
     tokenToKridhamardawaRaw({
@@ -1605,7 +1605,7 @@ test('KRIDHAMARDAWA_SYMBOLS includes all 9 categories, 28 kendhang strokes, and 
   assert.equal(findKridhamardawaSymbol('nada_oktaf_tengah_5')?.char, '5');
   assert.equal(findKridhamardawaSymbol('nada_oktaf_tinggi_7')?.char, '&');
   assert.equal(findKridhamardawaSymbol('kempul_kenong')?.char, 'np');
-  assert.equal(findKridhamardawaSymbol('gong_hageng')?.char, '0');
+  assert.equal(findKridhamardawaSymbol('gong_hageng')?.char, 'g');
 });
 
 test('REMOVE_GATRA deletes gatra when > 1 remain and clears single remaining gatra with toast feedback', () => {
