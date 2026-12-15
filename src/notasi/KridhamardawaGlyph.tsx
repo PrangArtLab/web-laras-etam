@@ -2,6 +2,9 @@ import React from 'react';
 
 export type BuiltinGlyphKey =
   | 'gong'
+  | 'gong_suwukan_1'
+  | 'gong_suwukan_2'
+  | 'gong_suwukan_3'
   | 'kenong'
   | 'kempul'
   | 'kempul_kenong'
@@ -35,6 +38,27 @@ export function KridhamardawaSvgGlyph({ glyph, size = 16, className = '' }: Glyp
             strokeWidth="1.6"
             strokeLinecap="round"
           />
+        </svg>
+      );
+    case 'gong_suwukan_1':
+      return (
+        <svg viewBox="0 0 28 28" width={size} height={size} className={cls} aria-hidden="true">
+          <path d="M17 2 C23 6 24 10 24 14 C24 18 23 22 17 26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="11" cy="14" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'gong_suwukan_2':
+      return (
+        <svg viewBox="0 0 28 28" width={size} height={size} className={cls} aria-hidden="true">
+          <path d="M11 2 C5 6 4 10 4 14 C4 18 5 22 11 26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="17" cy="14" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'gong_suwukan_3':
+      return (
+        <svg viewBox="0 0 28 28" width={size} height={size} className={cls} aria-hidden="true">
+          <path d="M11 2 C5 6 4 10 4 14 C4 18 5 22 11 26 M17 2 C23 6 24 10 24 14 C24 18 23 22 17 26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <line x1="8" y1="14" x2="20" y2="14" stroke="currentColor" strokeWidth="1.4" />
         </svg>
       );
     case 'kenong':
@@ -195,10 +219,13 @@ export function KridhamardawaSvgGlyph({ glyph, size = 16, className = '' }: Glyp
 export function mapModifierToSvgGlyphKey(modCode: string): BuiltinGlyphKey | null {
   switch (modCode) {
     case 'G':
-    case 'S0':
-    case 'S9':
-    case 'SG':
       return 'gong';
+    case 'S0':
+      return 'gong_suwukan_1';
+    case 'S9':
+      return 'gong_suwukan_2';
+    case 'SG':
+      return 'gong_suwukan_3';
     case 'N':
     case 'SJ':
       return 'kenong';

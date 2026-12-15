@@ -483,7 +483,7 @@ export function parseClipboardNotasi(
     }
 
     // Prefix modifier opsional (mis. n6, 03, j5, p2) + nada
-    const prefixMatch = part.match(/^([npgjkl=\-]*)([1-7qwertuy!@#$%^&.])('*|,*)$/);
+    const prefixMatch = part.match(/^([npgjkl=\-)(G]*)([1-7qwertuy!@#$%^&.])('*|,*)$/);
     if (prefixMatch) {
       const rawPrefix = prefixMatch[1];
       const core = prefixMatch[2];
@@ -499,6 +499,9 @@ export function parseClipboardNotasi(
         else if (ch === 'l') mods.push('L');
         else if (ch === '=') mods.push('=');
         else if (ch === '-') mods.push('-');
+        else if (ch === ')') mods.push('S0');
+        else if (ch === '(') mods.push('S9');
+        else if (ch === 'G') mods.push('SG');
       }
 
       if (core === '.') {
