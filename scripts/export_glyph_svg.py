@@ -2,7 +2,7 @@
 Ekspor SEMUA glyph Kridhamardawa dari TTF resmi menjadi SVG.
 Pemakaian:
   pip install fonttools --break-system-packages
-  python export_glyph_svg.py kridhamardawa-regular.ttf kridhamardawa-bold.ttf ../public/glyphs
+  python scripts/export_glyph_svg.py public/fonts/kridhamardawa-regular.ttf public/fonts/kridhamardawa-bold.ttf public/glyphs
 Hasil: public/glyphs/regular/U+0071.svg, public/glyphs/bold/U+0071.svg, dst.
 """
 import os, sys

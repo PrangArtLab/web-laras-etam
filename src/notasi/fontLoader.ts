@@ -244,7 +244,6 @@ export async function uploadFontFilesToDb(
 }
 
 const BUNDLED_FONT_CANDIDATES: Array<{ path: string; name: string; weight: '400' | '700' }> = [
-  { path: 'fonts/Kridhamardawa.ttf', name: 'Kridhamardawa.ttf', weight: '400' },
   { path: 'fonts/kridhamardawa-regular.ttf', name: 'kridhamardawa-regular.ttf', weight: '400' },
   { path: 'fonts/kridhamardawa-bold.ttf', name: 'kridhamardawa-bold.ttf', weight: '700' },
 ];
@@ -270,8 +269,6 @@ export async function loadBundledFontsFromPublic(): Promise<{ loaded: boolean; n
       if (!check.ok) continue;
       await registerFontBufferInBrowser(buffer, candidate.weight);
       loadedNames.push(candidate.name);
-      // Font utama sudah termuat; lanjutkan bila ada varian bold
-      if (candidate.name === 'Kridhamardawa.ttf') break;
     } catch {
       // Abaikan kandidat yang tidak tersedia
     }
