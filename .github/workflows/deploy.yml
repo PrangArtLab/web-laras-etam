@@ -1,30 +1,56 @@
-name: Deploy
+name: CI/CD & GitHub Pages Deploy
+
 on:
   push:
-    branches: [main]
+    branches: [ main, master ]
+  workflow_dispatch:
+
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Run Linter & Tests
+        run: |
+          npm run lint
+          npm run lint:rules
+          npm test
+
+      - name: Build Application
+        run: |
+          npm run build
+          touch dist/.nojekyll
+          cp dist/index.html dist/404.html
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: ./dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          keep_files: false
+```[cite: 3]
+
+**Cara memverifikasi:** Push perubahan ke branch `main` atau jalankan manual lewat tab **Actions** (`workflow_dispatch`)[cite: 3]; langkah **Set up Node.js** dan **Install Dependencies** akan lanjut ke tahap lint, test, build, dan deploy ke `gh-pages`.
+
+<ElicitationsGroup message="Jika workflow masih menemui kendala pada tahap berikutnya:">
+  <Elicitation label="Error saat npm install" query="Langkah Install Dependencies di deploy.yml mengalami error. Bagaimana cara memperbaikinya?"/>
+  <Elicitation label="Error saat lint atau build" query="Langkah Run Linter & Tests atau Build Application gagal. Apa yang perlu dicek?"/>
+  <Elicitation label="Aktifkan cache npm" query="Bagaimana cara mengaktifkan cache npm di deploy.yml setelah package-lock.json dibuat?"/>
+</ElicitationsGroup>
